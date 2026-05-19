@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "medicine": {
+      "title": "Medication",
+      "description": "Informasi detail obat sesuai pengelompokan paten/generik dan jenisnya.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Nama obat" },
+        "type": { "type": "string", "enum": ["Generik", "Paten"], "description": "Golongan obat" },
+        "category": { "type": "string", "description": "Kategori obat (misal: Analgesik, Antibiotik)" },
+        "stock": { "type": "number", "description": "Sisa stok saat ini" },
+        "minStock": { "type": "number", "description": "Batas stok minimum untuk notifikasi" },
+        "unit": { "type": "string", "description": "Satuan (misal: Tablet, Karton, Botol)" },
+        "expiryDate": { "type": "string", "format": "date", "description": "Tanggal kadaluwarsa terdekat (untuk FIFO)" },
+        "price": { "type": "number", "description": "Harga satuan" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "type", "stock", "expiryDate"]
+    },
+    "budget": {
+      "title": "Budget Allocation",
+      "description": "Pengaturan batasan anggaran untuk setiap aspek obat.",
+      "type": "object",
+      "properties": {
+        "aspect": { "type": "string", "description": "Aspek atau kategori obat (misal: Obat Esensial, Alkes)" },
+        "limit": { "type": "number", "description": "Batas anggaran total" },
+        "spent": { "type": "number", "description": "Jumlah anggaran yang telah terealisasi" },
+        "period": { "type": "string", "description": "Periode anggaran (misal: 2026-Q2)" }
+      },
+      "required": ["aspect", "limit", "spent"]
+    },
+    "mutation": {
+      "title": "Stock Mutation",
+      "description": "Catatan mutasi stok untuk audit trail.",
+      "type": "object",
+      "properties": {
+        "medicineId": { "type": "string", "description": "ID obat" },
+        "quantity": { "type": "number", "description": "Jumlah perubahan (+/-)" },
+        "type": { "type": "string", "enum": ["Masuk", "Keluar", "Retur", "Penyesuaian"], "description": "Tipe mutasi" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "note": { "type": "string", "description": "Keterangan mutasi" },
+        "userId": { "type": "string", "description": "ID admin yang menginput" }
+      },
+      "required": ["medicineId", "quantity", "type", "timestamp"]
+    },
+    "procurement": {
+      "title": "Procurement Request",
+      "description": "Data pengadaan obat/alkes sesuai metode pemerintah.",
+      "type": "object",
+      "properties": {
+        "method": { "type": "string", "enum": ["Tender", "Pemilihan Langsung", "Pengadaan Langsung", "e-Purchasing", "Swakelola"], "description": "Metode pengadaan" },
+        "status": { "type": "string", "enum": ["Draft", "Diajukan", "Selesai"], "description": "Status pengadaan" },
+        "items": { "type": "array", "items": { "type": "object" }, "description": "Daftar item yang diadakan" },
+        "totalCost": { "type": "number" },
+        "eKatalogRef": { "type": "string", "description": "Referensi ringkasan laporan e-Katalog" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["method", "status", "totalCost"]
+    }
+  },
+  "firestore": {
+    "/medicines/{medicineId}": {
+      "schema": "medicine",
+      "description": "Master data obat dan stok."
+    },
+    "/budgets/{budgetId}": {
+      "schema": "budget",
+      "description": "Alokasi anggaran per aspek."
+    },
+    "/mutations/{mutationId}": {
+      "schema": "mutation",
+      "description": "Log mutasi stok untuk audit."
+    },
+    "/procurements/{procurementId}": {
+      "schema": "procurement",
+      "description": "Rencana dan realisasi pengadaan."
+    }
+  }
+}
